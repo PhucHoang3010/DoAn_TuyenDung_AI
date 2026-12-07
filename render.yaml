@@ -13,7 +13,7 @@ databases:
 
 services:
   - type: web
-    name: talentmatch-api
+    name: tm-phuchoang3010-api
     runtime: node
     plan: free
     region: singapore
@@ -30,12 +30,12 @@ services:
         generateValue: true
       - fromGroup: talentmatch-secrets
       - key: MATCHING_SERVICE_URL
-        value: https://talentmatch-matching.onrender.com
+        value: https://tm-phuchoang3010-matching.onrender.com
       - key: CORS_ORIGIN
-        value: https://talentmatch-frontend.onrender.com
+        value: https://tm-phuchoang3010-web.onrender.com
 
   - type: web
-    name: talentmatch-matching
+    name: tm-phuchoang3010-matching
     runtime: python
     plan: free
     region: singapore
@@ -57,7 +57,7 @@ services:
         value: /tmp/huggingface
 
   - type: web
-    name: talentmatch-frontend
+    name: tm-phuchoang3010-web
     runtime: static
     rootDir: frontend
     buildCommand: npm install && npm run build
@@ -65,7 +65,7 @@ services:
     routes:
       - type: rewrite
         source: /api/*
-        destination: https://talentmatch-api.onrender.com/*
+        destination: https://tm-phuchoang3010-api.onrender.com/*
       - type: rewrite
         source: /*
         destination: /index.html
