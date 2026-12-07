@@ -1,0 +1,71 @@
+envVarGroups:
+  - name: talentmatch-secrets
+    envVars:
+      - key: INTERNAL_API_KEY
+        generateValue: true
+
+databases:
+  - name: talentmatch-db
+    plan: free
+    region: singapore
+    databaseName: talentmatch
+    user: talentmatch
+
+services:
+  - type: web
+    name: talentmatch-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm run db:init && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: talentmatch-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - fromGroup: talentmatch-secrets
+      - key: MATCHING_SERVICE_URL
+        value: https://talentmatch-matching.onrender.com
+      - key: CORS_ORIGIN
+        value: https://talentmatch-frontend.onrender.com
+
+  - type: web
+    name: talentmatch-matching
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: matching_service
+    buildCommand: pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: talentmatch-db
+          property: connectionString
+      - fromGroup: talentmatch-secrets
+      - key: PRELOAD_MODEL
+        value: "0"
+      - key: HF_HOME
+        value: /tmp/huggingface
+
+  - type: web
+    name: talentmatch-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://talentmatch-api.onrender.com/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
