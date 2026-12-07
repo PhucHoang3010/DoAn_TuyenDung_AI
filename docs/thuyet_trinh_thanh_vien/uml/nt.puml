@@ -1,0 +1,41 @@
+@startuml uc_nhom_truong
+!include common.iuml
+skinparam defaultFontName "DejaVu Serif"
+skinparam ArrowColor #1E2761
+skinparam ArrowFontColor #1E2761
+skinparam actorBorderColor #1E2761
+skinparam actorBackgroundColor #CADCFC
+skinparam usecase {
+  BackgroundColor #F1F4FD
+  BorderColor #1E2761
+  BorderThickness 1.5
+  BackgroundColor<<Luật>> #FFF6DD
+  BorderColor<<Luật>> #B7791F
+}
+skinparam rectangle {
+  BorderColor #1E2761
+  FontColor #1E2761
+}
+left to right direction
+actor "Quản trị viên" as AD
+rectangle "Phân hệ Quản trị" {
+  usecase "UC-08\nQuản lý tài khoản" as UC08
+  usecase "Xác minh nhà tuyển dụng" as UC08a
+  usecase "Khoá / mở khoá tài khoản" as UC08b
+  usecase "UC-09\nDuyệt tin tuyển dụng" as UC09
+  usecase "Gắn cờ nội dung\nphân biệt đối xử" <<Luật>> as R1
+  usecase "Duyệt tin" as UC09a
+  usecase "Từ chối kèm lý do" as UC09b
+  usecase "UC-10\nThống kê hệ thống & thị trường" as UC10
+  usecase "Tin theo ngành,\nkỹ năng được tuyển nhiều" as UC10a
+}
+AD -- UC08
+AD -- UC09
+AD -- UC10
+UC08 <.. UC08a : <<extend>>
+UC08 <.. UC08b : <<extend>>
+UC09 ..> R1 : <<include>>
+UC09 <.. UC09a : <<extend>>
+UC09 <.. UC09b : <<extend>>
+UC10 ..> UC10a : <<include>>
+@enduml

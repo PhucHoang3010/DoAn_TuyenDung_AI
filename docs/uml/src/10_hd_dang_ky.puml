@@ -1,0 +1,55 @@
+@startuml hd_dang_ky
+!include style.iuml
+title Biểu đồ hoạt động UC-01: Đăng ký & xác thực email
+|Người dùng|
+start
+:Mở trang Đăng ký, chọn vai trò
+(Ứng viên / Nhà tuyển dụng);
+repeat
+  :Nhập email, mật khẩu, họ tên
+  (NTD: tên công ty, mã số thuế);
+  |Hệ thống (Backend)|
+  :Kiểm tra dữ liệu:
+  - email đúng định dạng
+  - mật khẩu ≥ 8 ký tự, có chữ và số
+  - mã số thuế 10 số (NTD);
+repeat while (Dữ liệu hợp lệ?) is (không — báo lỗi tại ô nhập)
+-> có;
+:Băm mật khẩu (bcrypt),
+tạo token xác thực ngẫu nhiên;
+|CSDL|
+:Transaction:
+INSERT users (email_verified = false,
+  verify_token_hash = SHA-256(token), hạn 24 giờ)
+INSERT candidate_profiles / recruiter_profiles;
+if (Email đã tồn tại?) then (có)
+  |Hệ thống (Backend)|
+  :Báo "Email đã được đăng ký" (409);
+  stop
+else (không)
+endif
+|Hệ thống (Backend)|
+:Gửi email chứa link xác thực;
+|Người dùng|
+:Bấm link xác thực trong email;
+|Hệ thống (Backend)|
+:Băm token trong link, tìm tài khoản
+có token trùng và còn hạn;
+if (Token hợp lệ?) then (không)
+  :Báo link hết hạn / đã dùng,
+  cho phép gửi lại email;
+  stop
+else (có)
+endif
+|CSDL|
+:UPDATE users SET email_verified = true,
+xoá token (dùng 1 lần);
+|Hệ thống (Backend)|
+if (Vai trò?) then (Ứng viên)
+  :Thông báo: có thể đăng nhập;
+else (Nhà tuyển dụng)
+  :Thông báo: chờ Quản trị viên
+  xác minh doanh nghiệp (UC-08);
+endif
+stop
+@enduml

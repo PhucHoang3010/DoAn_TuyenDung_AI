@@ -1,0 +1,43 @@
+@startuml uc_tv2
+!include common.iuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam actorStyle awesome
+skinparam ArrowColor #0F766E
+skinparam ArrowFontColor #0F766E
+skinparam actorBorderColor #0F766E
+skinparam actorBackgroundColor #99F6E4
+skinparam usecase {
+  BackgroundColor #ECFDF5
+  BorderColor #0D9488
+  BorderThickness 1.5
+  BackgroundColor<<AI>> #042F2E
+  BorderColor<<AI>> #042F2E
+  FontColor<<AI>> #FFFFFF
+  StereotypeFontColor<<AI>> #5EEAD4
+}
+skinparam rectangle {
+  BorderColor #0D9488
+  FontColor #0F766E
+}
+actor "Ứng viên" as UV
+actor "Nhà tuyển dụng" as NTD
+actor "Quản trị viên" as AD
+rectangle "AI so khớp việc làm ↔ ứng viên" {
+  usecase "UC-03\nXem việc làm phù hợp" as UC03
+  usecase "Lọc theo ngành,\nđịa điểm, ngưỡng" as UC03a
+  usecase "UC-07\nXem & xử lý ứng viên" as UC07
+  usecase "Xem ứng viên\nAI gợi ý" as UC07a
+  usecase "UC-11\nCấu hình ngưỡng matching" as UC11
+  usecase "Tính điểm phù hợp\n0,7 ngữ nghĩa + 0,3 kỹ năng" <<AI>> as AI1
+  usecase "Tìm vector gần nhất\n(pgvector HNSW)" <<AI>> as AI2
+}
+UV -- UC03
+NTD -- UC07
+AD -- UC11
+UC03 <.. UC03a : <<extend>>
+UC07 <.. UC07a : <<extend>>
+UC03 ..> AI1 : <<include>>
+UC07a ..> AI1 : <<include>>
+AI1 ..> AI2 : <<include>>
+UC11 ..> AI1 : <<cấu hình ngưỡng>>
+@enduml

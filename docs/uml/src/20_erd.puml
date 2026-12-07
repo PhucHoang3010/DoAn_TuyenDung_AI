@@ -1,0 +1,139 @@
+@startuml erd
+!include style.iuml
+hide circle
+hide empty members
+skinparam linetype polyline
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0F766E
+  HeaderBackgroundColor #CCFBF1
+  FontStyle bold
+  AttributeFontSize 12
+}
+title Biểu đồ quan hệ thực thể (ERD) — PostgreSQL 16 + pgvector
+
+entity "users" as users {
+  * id : UUID <<PK>>
+  --
+  * email : TEXT <<UNIQUE>>
+  * password_hash : TEXT
+  * role : candidate | recruiter
+  * email_verified : BOOLEAN
+  verify_token_hash : TEXT
+  verify_token_expires_at : TIMESTAMPTZ
+  * status : active | locked
+  * created_at : TIMESTAMPTZ
+}
+
+entity "candidate_profiles" as cp {
+  * user_id : UUID <<PK, FK>>
+  --
+  * full_name : TEXT
+  phone : TEXT
+  headline : TEXT
+  location : TEXT
+}
+
+entity "recruiter_profiles" as rp {
+  * user_id : UUID <<PK, FK>>
+  --
+  * company_name : TEXT
+  * tax_code : TEXT
+  website : TEXT
+  * is_verified : BOOLEAN (legacy, không chặn quyền)
+}
+
+entity "industries" as ind {
+  * code : TEXT <<PK>>
+  --
+  * name : TEXT
+  * sort_order : INT
+}
+
+entity "skills" as skills {
+  * id : UUID <<PK>>
+  --
+  * name : TEXT <<UNIQUE>>
+  * display_name : TEXT
+  category : TEXT
+  * created_at : TIMESTAMPTZ
+}
+
+entity "cvs" as cvs {
+  * id : UUID <<PK>>
+  --
+  * user_id : UUID <<FK>>
+  file_name : TEXT
+  * raw_text : TEXT
+  embedding : VECTOR(384)
+  total_score : INT (0–100)
+  criteria : JSONB
+  suggestions : JSONB
+  strengths : JSONB
+  model_version : TEXT
+  * uploaded_at : TIMESTAMPTZ
+}
+
+entity "job_postings" as jobs {
+  * id : UUID <<PK>>
+  --
+  * recruiter_id : UUID <<FK>>
+  industry_code : TEXT <<FK>>
+  * title : TEXT
+  * description : TEXT
+  location : TEXT
+  employment_type : TEXT
+  salary_min : INT
+  salary_max : INT
+  * status : pending_review | open | closed | rejected
+  rejection_reason : TEXT
+  embedding : VECTOR(384)
+  * created_at, updated_at : TIMESTAMPTZ
+}
+
+entity "cv_skills" as cvsk {
+  * cv_id : UUID <<PK, FK>>
+  * skill_id : UUID <<PK, FK>>
+}
+
+entity "jd_skills" as jdsk {
+  * job_posting_id : UUID <<PK, FK>>
+  * skill_id : UUID <<PK, FK>>
+  --
+  * is_required : BOOLEAN
+}
+
+entity "applications" as apps {
+  * id : UUID <<PK>>
+  --
+  * candidate_id : UUID <<FK>>
+  * cv_id : UUID <<FK>>
+  * job_posting_id : UUID <<FK>>
+  cover_letter : TEXT
+  * status : pending | reviewed | accepted | rejected
+  * applied_at, updated_at : TIMESTAMPTZ
+  ..
+  UNIQUE (candidate_id, job_posting_id)
+}
+
+entity "system_config" as cfg {
+  * key : TEXT <<PK>>
+  --
+  * value : TEXT
+}
+
+users ||--o| cp : "có hồ sơ ứng viên"
+users ||--o| rp : "có hồ sơ doanh nghiệp"
+users ||--o{ cvs : "tải lên"
+users ||--o{ jobs : "đăng (NTD)"
+ind |o--o{ jobs : "phân loại"
+cvs ||--o{ cvsk
+skills ||--o{ cvsk
+jobs ||--o{ jdsk
+skills ||--o{ jdsk
+apps }o--|| users : "ứng viên nộp"
+cvs ||--o{ apps : "dùng CV"
+jobs ||--o{ apps : "nhận đơn"
+@enduml

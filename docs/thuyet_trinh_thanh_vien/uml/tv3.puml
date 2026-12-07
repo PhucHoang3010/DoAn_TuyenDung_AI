@@ -1,0 +1,45 @@
+@startuml uc_tv3
+!include common.iuml
+skinparam defaultFontName "DejaVu Serif"
+skinparam actorStyle hollow
+skinparam ArrowColor #8A3B2E
+skinparam ArrowFontColor #8A3B2E
+skinparam actorBorderColor #B85042
+skinparam actorBackgroundColor #E7E8D1
+skinparam roundCorner 18
+skinparam usecase {
+  BackgroundColor #FBF1EC
+  BorderColor #B85042
+  BorderThickness 1.5
+  BackgroundColor<<AI>> #EEF4F0
+  BorderColor<<AI>> #5E7D6A
+}
+skinparam rectangle {
+  BorderColor #B85042
+  FontColor #8A3B2E
+}
+left to right direction
+actor "Ứng viên" as UV
+actor "Nhà tuyển dụng" as NTD
+rectangle "Hồ sơ CV của ứng viên" {
+  usecase "UC-02\nTải CV & nhận phân tích AI" as UC02
+  usecase "Đọc nội dung\nPDF / DOCX" as X1
+  usecase "Chấm điểm\n5 tiêu chí × 20" <<AI>> as AI1
+  usecase "Trích xuất kỹ năng" <<AI>> as AI2
+  usecase "Tạo vector ngữ nghĩa" <<AI>> as AI3
+  usecase "UC-04\nỨng tuyển" as UC04
+  usecase "Viết thư giới thiệu" as UC04a
+  usecase "UC-15\nTheo dõi & rút đơn" as UC15
+  usecase "Rút đơn đang chờ" as UC15a
+}
+UV -- UC02
+UV -- UC04
+UV -- UC15
+UC04 -- NTD
+UC02 ..> X1 : <<include>>
+UC02 ..> AI1 : <<include>>
+UC02 ..> AI2 : <<include>>
+UC02 ..> AI3 : <<include>>
+UC04 <.. UC04a : <<extend>>
+UC15 <.. UC15a : <<extend>>
+@enduml

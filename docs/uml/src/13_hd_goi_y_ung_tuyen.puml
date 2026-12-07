@@ -1,0 +1,57 @@
+@startuml hd_goi_y_ung_tuyen
+!include style.iuml
+title Biểu đồ hoạt động UC-03 + UC-04: Xem việc làm phù hợp & ứng tuyển
+|Ứng viên|
+|Backend|
+|Dịch vụ AI|
+|CSDL|
+|Ứng viên|
+start
+:Mở CV, chọn tab "Việc làm phù hợp"
+(có thể chọn ngưỡng, ngành nghề, địa điểm);
+|Backend|
+if (CV thuộc về người đang đăng nhập?) then (không)
+  :Báo không tìm thấy CV (404);
+  stop
+else (có)
+endif
+|CSDL|
+:Đọc ngưỡng mặc định
+system_config.match_threshold (UC-11);
+|Dịch vụ AI|
+:Tìm tin đang tuyển gần nhất theo
+cosine (pgvector, chỉ mục HNSW),
+lọc ngành / địa điểm;
+:Với mỗi tin: điểm kỹ năng =
+số kỹ năng của tin có trong CV / tổng kỹ năng tin;
+:Điểm phù hợp = 0,7 × ngữ nghĩa + 0,3 × kỹ năng,
+bỏ tin dưới ngưỡng, xếp giảm dần;
+|Backend|
+:Đánh dấu tin đã ứng tuyển,
+gắn tên hiển thị kỹ năng khớp / thiếu;
+|Ứng viên|
+:Xem danh sách: % phù hợp,
+kỹ năng đã khớp, kỹ năng bắt buộc còn thiếu;
+if (Ứng tuyển một tin?) then (có)
+  :Chọn CV, viết thư giới thiệu, bấm Nộp đơn;
+  |Backend|
+  if (Tin còn mở và CV là của mình?) then (không)
+    :Báo lỗi (404);
+    stop
+  else (có)
+  endif
+  |CSDL|
+  :INSERT applications (status = 'pending');
+  if (Đã ứng tuyển tin này rồi?\n(ràng buộc duy nhất ứng viên + tin)) then (có)
+    |Backend|
+    :Báo "Bạn đã ứng tuyển tin này rồi" (409);
+    stop
+  else (không)
+  endif
+  |Ứng viên|
+  :Đơn hiện ở "Đơn ứng tuyển của tôi"
+  với trạng thái Chờ xử lý;
+else (không)
+endif
+stop
+@enduml

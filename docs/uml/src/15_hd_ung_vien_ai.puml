@@ -1,0 +1,37 @@
+@startuml hd_ung_vien_ai
+!include style.iuml
+title Biểu đồ hoạt động UC-07: Xem & xử lý ứng viên
+|Nhà tuyển dụng|
+|Backend|
+|Dịch vụ AI|
+|CSDL|
+|Nhà tuyển dụng|
+start
+:Mở một tin của mình;
+if (Chọn tab?) then (Hồ sơ ứng tuyển)
+  |CSDL|
+  :SELECT applications của tin
+  + hồ sơ ứng viên + điểm CV;
+  |Nhà tuyển dụng|
+  :Xem CV, đổi trạng thái hồ sơ
+  (Chờ xử lý → Đã xem → Phù hợp / Chưa phù hợp);
+  |CSDL|
+  :UPDATE applications SET status;
+else (Ứng viên AI gợi ý)
+  |Backend|
+  :Đọc ngưỡng mặc định (UC-11)
+  hoặc ngưỡng NTD chọn;
+  |Dịch vụ AI|
+  :Lấy CV MỚI NHẤT của mỗi ứng viên,
+  bỏ tài khoản bị khoá;
+  :Điểm phù hợp = 0,7 × ngữ nghĩa + 0,3 × kỹ năng,
+  lọc theo ngưỡng, xếp giảm dần;
+  |Backend|
+  :Ẩn email / SĐT của ứng viên CHƯA nộp đơn
+  vào tin này (bảo vệ dữ liệu cá nhân);
+  |Nhà tuyển dụng|
+  :Xem danh sách ứng viên: % phù hợp,
+  kỹ năng khớp / thiếu, điểm CV;
+endif
+stop
+@enduml

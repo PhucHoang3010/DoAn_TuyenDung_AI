@@ -1,0 +1,39 @@
+@startuml hd_dang_tin_duyet
+!include style.iuml
+title Biểu đồ hoạt động: Nhà tuyển dụng đăng và tự quản lý tin
+|Nhà tuyển dụng|
+|Backend|
+|Dịch vụ AI|
+|CSDL|
+|Nhà tuyển dụng|
+start
+:Nhập tiêu đề, ngành nghề, địa điểm,
+lương, hình thức, mô tả công việc;
+if (Dùng "Gợi ý kỹ năng từ mô tả"?) then (có)
+  |Dịch vụ AI|
+  :Trích xuất kỹ năng từ mô tả
+  theo danh mục chuẩn;
+  |Nhà tuyển dụng|
+  :Kỹ năng gợi ý được thêm vào tin;
+else (không)
+endif
+:Chọn kỹ năng Bắt buộc / Ưu tiên, gửi tin;
+|Backend|
+:Kiểm tra dữ liệu: ngành có trong danh mục,
+lương min ≤ max, kỹ năng có trong danh mục;
+|CSDL|
+:INSERT job_postings (status = 'open')
+INSERT jd_skills;
+|Dịch vụ AI|
+:Tạo embedding cho tiêu đề + mô tả
+(lỗi thì vẫn lưu tin, tạo lại khi cần so khớp);
+|Backend|
+:Gắn cờ nội dung có dấu hiệu phân biệt đối xử
+(giới tính, độ tuổi, ngoại hình...) bằng luật;
+|CSDL|
+:Tin hiển thị công khai ngay
+và được đưa vào gợi ý AI;
+|Nhà tuyển dụng|
+:Tự xem, chỉnh sửa hoặc đóng tin;
+stop
+@enduml

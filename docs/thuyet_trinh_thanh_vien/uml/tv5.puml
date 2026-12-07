@@ -1,0 +1,38 @@
+@startuml uc_tv5
+!include common.iuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam ArrowColor #2F3C7E
+skinparam ArrowFontColor #2F3C7E
+skinparam actorBorderColor #F96167
+skinparam actorBackgroundColor #F9E795
+skinparam roundCorner 30
+skinparam usecase {
+  BackgroundColor #FFF1F2
+  BorderColor #F96167
+  BorderThickness 2
+}
+skinparam rectangle {
+  BorderColor #2F3C7E
+  FontColor #2F3C7E
+}
+left to right direction
+actor "Ứng viên" as UV
+actor "Nhà tuyển dụng" as NTD
+rectangle "Giao diện người dùng" {
+  usecase "UC-13\nTìm kiếm & xem việc làm" as UC13
+  usecase "Lọc theo ngành,\nđịa điểm, kỹ năng" as UC13a
+  usecase "Xem chi tiết tin" as UC13b
+  usecase "UC-14\nCập nhật hồ sơ cá nhân" as UC14
+  usecase "UC-06\nQuản lý tin tuyển dụng" as UC06
+  usecase "Sửa tin\n(gửi duyệt lại)" as UC06a
+  usecase "Đóng tin" as UC06b
+}
+UV -- UC13
+UV -- UC14
+NTD -- UC14
+NTD -- UC06
+UC13 <.. UC13a : <<extend>>
+UC13 ..> UC13b : <<include>>
+UC06 <.. UC06a : <<extend>>
+UC06 <.. UC06b : <<extend>>
+@enduml

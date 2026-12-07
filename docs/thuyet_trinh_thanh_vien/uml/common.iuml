@@ -1,0 +1,6 @@
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 14
+skinparam ArrowFontSize 12
+skinparam wrapWidth 220
+skinparam packageStyle rectangle

@@ -1,0 +1,40 @@
+@startuml hd_dang_nhap
+!include style.iuml
+title Biểu đồ hoạt động UC-12: Đăng nhập
+|Người dùng|
+start
+:Nhập email, mật khẩu;
+|Hệ thống (Backend)|
+if (Đăng nhập sai quá 10 lần / 15 phút?) then (có)
+  :Tạm chặn, báo thử lại sau (429);
+  stop
+else (không)
+endif
+|CSDL|
+:SELECT users WHERE email = ?;
+|Hệ thống (Backend)|
+:So sánh mật khẩu với password_hash
+(email không tồn tại vẫn so với hash giả
+để không lộ email nào đã đăng ký);
+if (Đúng email & mật khẩu?) then (không)
+  :Báo "Email hoặc mật khẩu không đúng" (401);
+  stop
+else (có)
+endif
+if (Đã xác thực email?) then (chưa)
+  :Báo chưa xác thực email,
+  gợi ý gửi lại link (403);
+  stop
+else (rồi)
+endif
+if (Tài khoản bị khoá?) then (có)
+  :Báo tài khoản bị khoá (403);
+  stop
+else (không)
+endif
+:Cấp JWT (id, vai trò; hết hạn 7 ngày);
+|Người dùng|
+:Vào trang chính theo vai trò
+(Ứng viên / Nhà tuyển dụng);
+stop
+@enduml

@@ -1,0 +1,49 @@
+@startuml uc_tv4
+!include common.iuml
+skinparam defaultFontName "DejaVu Sans Mono"
+skinparam defaultFontSize 13
+skinparam ArrowColor #111827
+skinparam ArrowFontColor #374151
+skinparam actorBorderColor #111827
+skinparam actorBackgroundColor #BBF7D0
+skinparam usecase {
+  BackgroundColor #F3F4F6
+  BorderColor #111827
+  BorderThickness 1.5
+  BackgroundColor<<AI>> #DCFCE7
+  BorderColor<<AI>> #15803D
+  BackgroundColor<<Luật>> #FEF3C7
+  BorderColor<<Luật>> #B45309
+}
+skinparam rectangle {
+  BorderColor #111827
+  FontColor #111827
+}
+left to right direction
+actor "Ứng viên" as UV
+actor "Nhà tuyển dụng" as NTD
+actor "Quản trị viên" as AD
+rectangle "Tài khoản & tin tuyển dụng (Backend)" {
+  usecase "UC-01\nĐăng ký & xác thực email" as UC01
+  usecase "Gửi lại link xác thực" as UC01a
+  usecase "UC-12\nĐăng nhập" as UC12
+  usecase "Kiểm tra trạng thái:\nxác thực, khoá, duyệt" as UC12a
+  usecase "UC-05\nĐăng tin tuyển dụng" as UC05
+  usecase "Gợi ý kỹ năng\ntừ mô tả" <<AI>> as AI1
+  usecase "Tạo vector cho tin" <<AI>> as AI2
+  usecase "Gắn cờ nội dung" <<Luật>> as R1
+}
+actor "Hệ thống email" as MAIL
+UV -- UC01
+UV -- UC12
+NTD -- UC01
+NTD -- UC12
+NTD -- UC05
+AD -- UC12
+UC01 -- MAIL
+UC01 <.. UC01a : <<extend>>
+UC12 ..> UC12a : <<include>>
+UC05 <.. AI1 : <<extend>>
+UC05 ..> AI2 : <<include>>
+UC05 ..> R1 : <<include>>
+@enduml

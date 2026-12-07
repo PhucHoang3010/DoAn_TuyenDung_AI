@@ -1,0 +1,28 @@
+@startuml tt_goi_y
+!include style.iuml
+skinparam sequence {
+  ParticipantBackgroundColor #F0FDFA
+  ParticipantBorderColor #0F766E
+  LifeLineBorderColor #94A3B8
+  ArrowColor #334155
+}
+title Biểu đồ tuần tự UC-03: Xem việc làm phù hợp
+actor "Ứng viên" as U
+participant "Frontend" as FE
+participant "Backend" as BE
+participant "Dịch vụ AI" as AI
+database "PostgreSQL" as DB
+
+U -> FE : mở tab "Việc làm phù hợp"\n(chọn ngưỡng / ngành / địa điểm)
+FE -> BE : GET /api/candidate/cvs/{id}/matches?industry=&location=&threshold=
+BE -> DB : CV có thuộc người dùng? ; đọc match_threshold
+BE -> AI : GET /match/jobs-for-cv/{id}?threshold&industry&location
+AI -> DB : SELECT embedding CV
+AI -> DB : tin status='open' gần nhất theo cosine (HNSW)\nlọc ngành, địa điểm
+AI -> DB : kỹ năng của các tin (1 truy vấn)
+AI -> AI : điểm = 0,7 × ngữ nghĩa + 0,3 × kỹ năng;\nlọc ngưỡng, sắp xếp
+AI --> BE : danh sách tin + điểm + kỹ năng khớp/thiếu
+BE -> DB : tin nào ứng viên đã nộp đơn
+BE --> FE : kết quả + has_applied + tên kỹ năng
+FE --> U : thẻ việc làm: % phù hợp, kỹ năng khớp / thiếu, nút Ứng tuyển
+@enduml

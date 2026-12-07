@@ -1,0 +1,32 @@
+@startuml uc_quan_tri
+!include style.iuml
+left to right direction
+actor "Quản trị viên" as AD
+
+rectangle "Phân hệ Quản trị" {
+  usecase "UC-12 Đăng nhập" as UC12
+  usecase "UC-08 Quản lý tài khoản" as UC08
+  usecase "Xác minh nhà tuyển dụng" as UC08a
+  usecase "Khoá / mở khoá tài khoản" as UC08b
+  usecase "UC-09 Duyệt tin tuyển dụng" as UC09
+  usecase "Xem cờ cảnh báo nội dung" <<Luật>> as R1
+  usecase "Duyệt tin" as UC09a
+  usecase "Từ chối tin kèm lý do" as UC09b
+  usecase "UC-10 Thống kê hệ thống & thị trường" as UC10
+  usecase "Tin theo ngành,\nkỹ năng được tuyển nhiều" as UC10a
+  usecase "UC-11 Cấu hình ngưỡng matching" as UC11
+}
+
+AD -- UC12
+AD -- UC08
+AD -- UC09
+AD -- UC10
+AD -- UC11
+
+UC08 <.. UC08a : <<extend>>
+UC08 <.. UC08b : <<extend>>
+UC09 ..> R1 : <<include>>
+UC09 <.. UC09a : <<extend>>
+UC09 <.. UC09b : <<extend>>
+UC10 ..> UC10a : <<include>>
+@enduml

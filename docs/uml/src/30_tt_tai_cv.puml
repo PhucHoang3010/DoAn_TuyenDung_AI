@@ -1,0 +1,33 @@
+@startuml tt_tai_cv
+!include style.iuml
+skinparam sequence {
+  ParticipantBackgroundColor #F0FDFA
+  ParticipantBorderColor #0F766E
+  LifeLineBorderColor #94A3B8
+  ArrowColor #334155
+}
+title Biểu đồ tuần tự UC-02: Tải CV
+actor "Ứng viên" as U
+participant "Frontend" as FE
+participant "Backend" as BE
+participant "Dịch vụ AI" as AI
+database "PostgreSQL" as DB
+
+U -> FE : chọn file CV
+FE -> BE : POST /api/candidate/cvs (multipart, JWT)
+BE -> BE : xác thực JWT, vai trò = candidate,\nkiểm tra đuôi file, ≤ 5 MB
+BE -> AI : POST /cv/upload (user_id từ JWT, file)\nX-Internal-Key
+AI -> AI : kiểm tra chữ ký file, trích xuất văn bản
+alt không đọc được chữ
+  AI --> BE : 422 + lý do
+  BE --> FE : 422
+  FE --> U : thông báo lỗi
+else đọc được
+  AI -> DB : SELECT skills (danh mục)
+  AI -> AI : trích xuất kỹ năng, embedding,\nchấm 5 tiêu chí
+  AI -> DB : BEGIN; INSERT cvs; INSERT cv_skills; COMMIT
+  AI --> BE : 201 {cv_id, total_score, criteria, suggestions, skills}
+  BE --> FE : 201
+  FE --> U : chuyển tới trang phân tích CV
+end
+@enduml

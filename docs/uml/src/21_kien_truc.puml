@@ -1,0 +1,45 @@
+@startuml kien_truc
+!include style.iuml
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #F0FDFA
+  BorderColor #0F766E
+}
+skinparam database {
+  BackgroundColor #EEF2FF
+  BorderColor #4F46E5
+}
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+}
+title Kiến trúc hệ thống TalentMatch AI
+left to right direction
+
+actor "Ứng viên" as UV
+actor "Nhà tuyển dụng" as NTD
+actor "Quản trị viên" as AD
+
+node "Trình duyệt" {
+  component "Frontend\nReact 18 + Vite + Tailwind\n(:5173)" as FE
+}
+
+node "Máy chủ ứng dụng" {
+  component "Backend chính\nNode.js + Express 5 (:8000)\n— JWT, phân quyền 3 vai trò\n— nghiệp vụ UC-01, 04–15\n— kiểm duyệt nội dung tin" as BE
+  component "Dịch vụ AI\nPython FastAPI (:8001, chỉ nội bộ)\n— đọc PDF/DOCX\n— chấm điểm CV 5 tiêu chí\n— trích xuất kỹ năng\n— embedding MiniLM đa ngôn ngữ\n— so khớp 70/30 (UC-02, 03, 07)" as AI
+}
+
+database "PostgreSQL 16\n+ pgvector (HNSW)\n(:5432)" as DB
+component "Máy chủ email (SMTP)" as MAIL
+component "LLM API (tuỳ chọn)" as LLM
+
+UV --> FE
+NTD --> FE
+AD --> FE
+FE --> BE : HTTPS /api\nJSON + JWT
+BE --> AI : HTTP nội bộ\nheader X-Internal-Key
+BE --> DB : SQL (pg)
+AI --> DB : SQL + vector (asyncpg)
+BE --> MAIL : link xác thực email
+AI ..> LLM : chấm CV bằng LLM\n(nếu đặt LLM_API_KEY)
+@enduml

@@ -1,0 +1,48 @@
+@startuml hd_tai_cv
+!include style.iuml
+title Biểu đồ hoạt động UC-02: Tải CV & nhận phân tích AI
+|Ứng viên|
+start
+:Kéo thả / chọn file CV (.pdf, .docx);
+|Backend|
+:Xác thực JWT, kiểm tra vai trò Ứng viên;
+if (Đúng đuôi file và ≤ 5 MB?) then (không)
+  :Báo lỗi định dạng / dung lượng (400);
+  stop
+else (có)
+endif
+:Chuyển file sang Dịch vụ AI
+kèm user_id lấy từ JWT
+(header X-Internal-Key);
+|Dịch vụ AI|
+:Kiểm tra chữ ký file (%PDF / PK)
+để chặn file đổi đuôi;
+:Trích xuất văn bản
+(PDF: pdfplumber; DOCX: đoạn văn + bảng);
+if (Đọc được ≥ 50 ký tự?) then (không)
+  :Báo không đọc được CV
+  (file scan ảnh / hỏng) (422);
+  stop
+else (có)
+endif
+fork
+  :Trích xuất kỹ năng
+  theo danh mục + từ đồng nghĩa;
+fork again
+  :Chia văn bản thành đoạn ≤ 126 token,
+  tạo embedding 384 chiều
+  (MiniLM đa ngôn ngữ), lấy trung bình;
+end fork
+:Chấm 5 tiêu chí × 20 điểm
+(quy tắc rules-v2, hoặc LLM nếu cấu hình)
++ điểm mạnh + gợi ý cải thiện;
+|CSDL|
+:Transaction:
+INSERT cvs (raw_text, embedding, total_score,
+  criteria, suggestions, strengths, model_version)
+INSERT cv_skills;
+|Ứng viên|
+:Xem trang phân tích: tổng điểm,
+5 tiêu chí kèm căn cứ, gợi ý, kỹ năng;
+stop
+@enduml
